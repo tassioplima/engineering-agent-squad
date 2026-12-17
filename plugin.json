@@ -1,0 +1,11 @@
+{
+  "name": "engineering-agent-squad",
+  "displayName": "Engineering Agent Squad (Executive Board + Quality Sub-Board)",
+  "version": "2.0.0",
+  "description": "Time permanente de agentes especialistas em 2 níveis: Executive Board (pro), Engineering Board (flash/flash_lite) e Quality Assurance Sub-Board liderada pelo Chief QA Officer (Unit/Component, API/Contract, Frontend E2E, Mobile Android/iOS, Security AppSec e Performance), com OWASP, GitFlow e memória evolutiva.",
+  "suggestedPrompts": [
+    "Planeje e execute este projeto usando o Executive Board e a Quality Sub-Board com Chief QA",
+    "Acione o Chief QA Officer para auditar qualidade ponta a ponta (Unit, API, E2E, Mobile, Security e Performance)",
+    "Faça uma auditoria OWASP Top 10 e varredura de segredos neste projeto"
+  ]
+}

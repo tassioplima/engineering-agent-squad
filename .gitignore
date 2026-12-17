@@ -1,0 +1,16 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.tmp
+.vscode/
+.idea/
+
+# Local secrets (never commit)
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.keystore
