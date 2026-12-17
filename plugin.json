@@ -1,11 +1,20 @@
 {
   "name": "engineering-agent-squad",
-  "displayName": "Engineering Agent Squad (Executive Board + Quality Sub-Board)",
-  "version": "2.0.0",
-  "description": "Time permanente de agentes especialistas em 2 níveis: Executive Board (pro), Engineering Board (flash/flash_lite) e Quality Assurance Sub-Board liderada pelo Chief QA Officer (Unit/Component, API/Contract, Frontend E2E, Mobile Android/iOS, Security AppSec e Performance), com OWASP, GitFlow e memória evolutiva.",
+  "displayName": "Engineering Agent Squad (Executive Board + Quality Sub-Board + Game Development Board)",
+  "version": "3.0.0",
+  "description": "Time permanente de 31 agentes especialistas: Executive Board (pro), Engineering Board (flash/flash_lite), Quality Assurance Sub-Board liderada pelo Chief QA Officer (Unit/Component, API/Contract, Frontend E2E, Mobile Android/iOS, Security AppSec, Performance e, em jogos, Playtest, Game Performance, XR Comfort, Balance e Compliance de lojas) e Game Development Board (Game Director, Game Architect, Game Feel, gameplay, rendering, XR/OpenXR Meta Quest, física, áudio, IA e tech art) para Godot, Unity, Unreal, C++/OpenXR e Web, com OWASP, GitFlow, Game Quality Gate e memória evolutiva.",
+  "author": {
+    "name": "tassioplima"
+  },
+  "repository": "https://github.com/tassioplima/engineering-agent-squad",
+  "keywords": ["multi-agent", "governance", "qa", "owasp", "gitflow", "game-dev", "openxr", "meta-quest", "godot", "unity", "unreal", "threejs"],
   "suggestedPrompts": [
     "Planeje e execute este projeto usando o Executive Board e a Quality Sub-Board com Chief QA",
     "Acione o Chief QA Officer para auditar qualidade ponta a ponta (Unit, API, E2E, Mobile, Security e Performance)",
-    "Faça uma auditoria OWASP Top 10 e varredura de segredos neste projeto"
+    "Faça uma auditoria OWASP Top 10 e varredura de segredos neste projeto",
+    "Use o Game Development Board para prototipar esta mecânica em 1 hora e decidir KEEP, KILL ou RETUNE no BRIEF.md",
+    "Emita o Game Quality Gate deste jogo: frame time, crashes/soft-locks, conforto VR, balance e certificação de loja",
+    "Audite a performance deste jogo no Meta Quest (OVR Metrics, frame budget 72/90/120 Hz, thermal soak) e o checklist VRC",
+    "Planeje esta game jam: escopo contra o relógio, cut list, testes headless e publicação no itch.io"
   ]
 }
