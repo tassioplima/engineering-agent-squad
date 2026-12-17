@@ -1,0 +1,763 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineering Agent Squad v2.0 â€” Mapa Interativo</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+    <style>
+    :root {
+      --background: #0b1020;
+      --card: #121a2e;
+      --card-border: #253354;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #38bdf8;
+      --primary-foreground: #08101e;
+      --secondary: #1e293b;
+      --secondary-foreground: #e2e8f0;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --chart-1: #38bdf8;
+      --chart-2: #34d399;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --background: #f8fafc;
+        --card: #ffffff;
+        --card-border: #cbd5e1;
+        --foreground: #0f172a;
+        --muted-foreground: #475569;
+        --primary: #0284c7;
+        --primary-foreground: #ffffff;
+        --secondary: #e2e8f0;
+        --secondary-foreground: #0f172a;
+        --success: #059669;
+        --warning: #d97706;
+        --chart-1: #0284c7;
+        --chart-2: #059669;
+      }
+    }
+  </style>
+  <style>
+    .node-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .node-card:hover {
+      transform: translateY(-2px);
+    }
+    .node-dimmed {
+      opacity: 0.28;
+      filter: grayscale(0.45);
+    }
+    .node-selected {
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+    .wave-pill[data-active="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .scenario-pill[data-active="true"] {
+      background: var(--secondary);
+      color: var(--secondary-foreground);
+      border-color: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Header -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-[var(--card-border)]">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold border border-[var(--card-border)] bg-[var(--card)] text-[var(--primary)]">
+            v2.0.0 â€¢ 16 Agentes Permanentes
+          </span>
+          <span class="px-2 py-0.5 rounded-full text-xs font-medium border border-[var(--card-border)] bg-[var(--card)] text-[var(--muted-foreground)]">
+            OWASP + GitFlow + Quality Gate
+          </span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
+          Engineering Agent Squad â€” Arquitetura Interativa
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Clique em qualquer agente para ver responsabilidades, ferramentas, ondas de atuaÃ§Ã£o, modelo (pro/flash â†” Gemini 4) e como explicar em entrevistas.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">Ativos no filtro</div>
+          <div id="active-count" class="text-base font-bold font-mono tabular-nums">16 / 16</div>
+        </div>
+        <div class="px-3 py-2 rounded-lg bg-[var(--card)] border border-[var(--card-border)]">
+          <div class="text-[var(--muted-foreground)]">Poder de Veto</div>
+          <div class="text-base font-bold text-[var(--warning)]">Chief QA</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Controls: Waves + Scenarios -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+          1. Simular Onda de ExecuÃ§Ã£o (Workflow)
+        </div>
+        <div id="wave-controls" class="flex flex-wrap gap-1.5">
+          <button data-wave="all" data-active="true" class="wave-pill px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] cursor-pointer">
+            VisÃ£o Completa
+          </button>
+          <button data-wave="1" data-active="false" class="wave-pill px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] cursor-pointer">
+            Onda 1: Arquitetura & Shift-Left
+          </button>
+          <button data-wave="2" data-active="false" class="wave-pill px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] cursor-pointer">
+            Onda 2: ExecuÃ§Ã£o Paralela
+          </button>
+          <button data-wave="3" data-active="false" class="wave-pill px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] cursor-pointer">
+            Onda 3: Quality Sub-Board & Release
+          </button>
+        </div>
+        <p id="wave-desc" class="text-xs text-[var(--muted-foreground)] pt-1">
+          Mostrando toda a governanÃ§a em 2 nÃ­veis: Executive Board, Engineering Board e Quality Assurance Sub-Board.
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-2">
+        <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+          2. Simular Tipo de Projeto (Escala Proporcional)
+        </div>
+        <div id="scenario-controls" class="flex flex-wrap gap-1.5">
+          <button data-scenario="enterprise" data-active="true" class="scenario-pill px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] cursor-pointer">
+            Enterprise (Web + API + Mobile)
+          </button>
+          <button data-scenario="web" data-active="false" class="scenario-pill px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] cursor-pointer">
+            Full-Stack Web + API
+          </button>
+          <button data-scenario="mobile" data-active="false" class="scenario-pill px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] cursor-pointer">
+            App Mobile / VR Quest
+          </button>
+          <button data-scenario="surgical" data-active="false" class="scenario-pill px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--card-border)] cursor-pointer">
+            Tarefa CirÃºrgica / Hotfix
+          </button>
+        </div>
+        <p id="scenario-desc" class="text-xs text-[var(--muted-foreground)] pt-1">
+          Projeto completo: aciona Executive Board + Engineering Board + todas as frentes da Quality Sub-Board em paralelo.
+        </p>
+      </div>
+    </section>
+
+    <!-- Main Layout: Interactive Architecture Board + Detail Inspector -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+      <!-- Left: Visual Board Topology (8 cols) -->
+      <div class="xl:col-span-8 space-y-4">
+
+        <!-- Orchestrator Banner -->
+        <div class="p-3.5 rounded-xl bg-[var(--card)] border-2 border-[var(--primary)] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
+              Camada 0 â€¢ Orquestrador Principal (SessÃ£o Gemini 4 Neon / Orchestrator)
+            </div>
+            <div class="text-xs text-[var(--muted-foreground)] mt-0.5">
+              Divide arquivos com <strong>posse exclusiva</strong> (zero conflito), coordena as 3 ondas e atualiza a memÃ³ria evolutiva (<code>memory.md</code>).
+            </div>
+          </div>
+          <span class="shrink-0 px-2.5 py-1 rounded-md text-xs font-mono bg-[var(--secondary)] text-[var(--secondary-foreground)]">
+            invoke_subagent / /swarm
+          </span>
+        </div>
+
+        <!-- Connector Arrow -->
+        <div class="flex justify-center text-xs text-[var(--muted-foreground)] font-mono">
+          â–¼ delegaÃ§Ã£o paralela sem conflito de arquivos â–¼
+        </div>
+
+        <!-- Tier 1: Executive & Architecture Board -->
+        <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-1)"></span>
+              <h2 class="text-sm font-bold">1. Executive & Architecture Board</h2>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">
+              Model: pro (Carbon / Neon High)
+            </span>
+          </div>
+          <div id="grid-exec" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </section>
+
+        <!-- Tier 2: Engineering Execution Board -->
+        <section class="p-4 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--chart-2)"></span>
+              <h2 class="text-sm font-bold">2. Engineering Execution Board</h2>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">
+              Model: flash / flash_lite (Hydrogen / Neon)
+            </span>
+          </div>
+          <div id="grid-eng" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+        </section>
+
+        <!-- Tier 3: Quality Assurance Sub-Board -->
+        <section class="p-4 rounded-xl bg-[var(--card)] border-2 border-[var(--warning)] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full" style="background: var(--warning)"></span>
+              <h2 class="text-sm font-bold">3. Quality Assurance Sub-Board (Reporta ao Chief QA Officer)</h2>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded border border-[var(--card-border)] text-[var(--muted-foreground)]">
+              Valida TODOS os agentes â€¢ Gate GO / NO-GO
+            </span>
+          </div>
+          <div id="grid-qa" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+        </section>
+      </div>
+
+      <!-- Right: Live Agent Inspector & Release Gate (4 cols) -->
+      <aside class="xl:col-span-4 space-y-4 xl:sticky xl:top-4">
+        <div id="inspector" class="p-4 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-3">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Model Routing Reference Card -->
+        <div class="p-4 rounded-xl bg-[var(--card)] border border-[var(--card-border)] space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+            Roteamento de Modelos (Custo Ã— Qualidade)
+          </h3>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <span class="font-mono font-bold text-[var(--primary)]">pro</span>
+              <span class="text-[var(--muted-foreground)] text-right">Carbon / Neon High (DecisÃµes, OWASP, Chief QA)</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <span class="font-mono font-bold text-[var(--success)]">flash</span>
+              <span class="text-[var(--muted-foreground)] text-right">Hydrogen / Neon rÃ¡pido (CÃ³digo & SuÃ­tes QA)</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[var(--background)] border border-[var(--card-border)]">
+              <span class="font-mono font-bold text-[var(--warning)]">flash_lite</span>
+              <span class="text-[var(--muted-foreground)] text-right">Hydrogen leve (Logs, Scripts, Docs, CI)</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const AGENTS = [
+      // Executive Board
+      {
+        id: 'chief-qa-officer',
+        name: 'Chief QA Officer',
+        slug: 'chief-qa-officer',
+        board: 'exec',
+        badge: 'HEAD DE QA â€¢ VETO',
+        model: 'pro',
+        gemini4: 'Carbon / Neon High',
+        waves: [1, 3],
+        scenarios: ['enterprise', 'web', 'mobile', 'surgical'],
+        summary: 'Lidera a Quality Sub-Board, faz Shift-Left na Onda 1, valida evidÃªncias de TODOS os agentes e emite GO / CONDITIONAL GO / NO-GO.',
+        responsibilities: [
+          'Define a estratÃ©gia de testes (Test Pyramid + Risk-Based P0/P1/P2) antes do cÃ³digo.',
+          'Aciona os QA Engineers especialistas em paralelo sem conflito de pastas.',
+          'Audita evidÃªncias reais (comandos, assertions, cobertura, p95/p99, OWASP) â€” nunca aceita "passou" sem prova.',
+          'Conversa com o Executive Board para bloquear merges com defeitos Critical/Blocker.'
+        ],
+        talksTo: ['Executive Board (pro)', 'Todos os 7 QA Engineers', 'Orquestrador'],
+        tools: ['read_file', 'write_file', 'run_command', 'invoke_subagent', 'send_message'],
+        interviewTip: 'Mostre que qualidade nÃ£o Ã© "testar no final": o Chief QA atua em Shift-Left na Onda 1 (critÃ©rios testÃ¡veis) e tem poder de veto objetivo (Release Gate) na Onda 3.'
+      },
+      {
+        id: 'principal-architect-advisor',
+        name: 'Principal Architect',
+        slug: 'principal-architect-advisor',
+        board: 'exec',
+        badge: 'ARQUITETURA',
+        model: 'pro',
+        gemini4: 'Carbon / Neon High',
+        waves: [1, 3],
+        scenarios: ['enterprise', 'web', 'mobile'],
+        summary: 'Desenha arquitetura, contratos de API/JSON, persistÃªncia resiliente e divisÃ£o de posse exclusiva de arquivos.',
+        responsibilities: [
+          'Define contratos compartilhados antes da Onda 2 para permitir paralelismo real.',
+          'Projeta resiliÃªncia (WAL, retries, timeouts, idempotÃªncia, concorrÃªncia).',
+          'Revisa gargalos de arquitetura e trade-offs de performance.'
+        ],
+        talksTo: ['Chief QA Officer', 'UI/UX Advisor', 'Engineering Board'],
+        tools: ['read_file', 'write_file', 'run_command'],
+        interviewTip: 'Destaque o padrÃ£o de "contratos imutÃ¡veis prÃ©-Onda 2 + posse exclusiva de arquivos" para escalar times paralelos sem conflitos de merge.'
+      },
+      {
+        id: 'principal-ui-ux-advisor',
+        name: 'Principal UI/UX Advisor',
+        slug: 'principal-ui-ux-advisor',
+        board: 'exec',
+        badge: 'PRODUCT & UX',
+        model: 'pro',
+        gemini4: 'Carbon / Neon High',
+        waves: [1],
+        scenarios: ['enterprise', 'web', 'mobile'],
+        summary: 'Projeta sistemas visuais modernos, hierarquia tipogrÃ¡fica, responsividade (desktop + 375px) e acessibilidade.',
+        responsibilities: [
+          'Define tokens visuais, estados vazios/loading/erro e legibilidade.',
+          'Garante contraste WCAG 2.1 AA e ergonomia mobile/VR.',
+          'Especifica contratos visuais para o Frontend/Android Engineer.'
+        ],
+        talksTo: ['Principal Architect', 'Frontend Engineer', 'QA Frontend E2E'],
+        tools: ['read_file', 'write_file'],
+        interviewTip: 'Alinhar design system + critÃ©rios de acessibilidade jÃ¡ na Onda 1 elimina retrabalho de UI na fase de E2E.'
+      },
+      {
+        id: 'owasp-security-specialist',
+        name: 'OWASP Security Specialist',
+        slug: 'owasp-security-specialist',
+        board: 'exec',
+        badge: 'APPSEC OFENSIVO',
+        model: 'pro',
+        gemini4: 'Carbon / Neon High',
+        waves: [1, 3],
+        scenarios: ['enterprise', 'web', 'mobile', 'surgical'],
+        summary: 'Auditoria arquitetural ofensiva/defensiva (OWASP Top 10, ASVS, API Security Top 10, MASVS) e hardening.',
+        responsibilities: [
+          'Identifica falhas de auth, CSRF, XSS/CSP, SSRF, BOLA/IDOR, crypto e exposiÃ§Ã£o de dados.',
+          'Valida arquitetura fail-closed e higiene de segredos antes de push.',
+          'Trabalha em par com o QA Security Engineer para transformar achados em testes contÃ­nuos.'
+        ],
+        talksTo: ['Chief QA Officer', 'QA Security Engineer', 'Principal Code Reviewer'],
+        tools: ['read_file', 'run_command'],
+        interviewTip: 'Separe "Security Architecture/Audit" (OWASP Specialist) de "Automated Security Regression" (QA Security Engineer).'
+      },
+      {
+        id: 'principal-code-reviewer',
+        name: 'Principal Code Reviewer',
+        slug: 'principal-code-reviewer',
+        board: 'exec',
+        badge: 'CODE & RELEASE',
+        model: 'pro',
+        gemini4: 'Carbon / Neon High',
+        waves: [3],
+        scenarios: ['enterprise', 'web', 'mobile', 'surgical'],
+        summary: 'RevisÃ£o tÃ©cnica final de cÃ³digo, consistÃªncia de contratos API-UI, concorrÃªncia, vazamentos e GitFlow.',
+        responsibilities: [
+          'Detecta race conditions, memory leaks, bugs sutis de ciclo de vida e regressÃµes.',
+          'Valida 100% de aderÃªncia entre backend, frontend e mobile.',
+          'Emite veredito tÃ©cnico objetivo com arquivo, linha e correÃ§Ã£o exata.'
+        ],
+        talksTo: ['Chief QA Officer', 'OWASP Specialist', 'Engineering Board'],
+        tools: ['read_file', 'run_command'],
+        interviewTip: 'Um revisor independente focado em invariantes e contratos reduz drasticamente bugs que escapam de testes unitÃ¡rios isolados.'
+      },
+
+      // Engineering Board
+      {
+        id: 'backend-engineer',
+        name: 'Backend Engineer',
+        slug: 'backend-engineer',
+        board: 'eng',
+        badge: 'API & CORE',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [2],
+        scenarios: ['enterprise', 'web', 'mobile', 'surgical'],
+        summary: 'Implementa mÃ³dulos de negÃ³cio, APIs, persistÃªncia resiliente, engines e integraÃ§Ãµes em paralelo.',
+        responsibilities: [
+          'Implementa cÃ³digo limpo respeitando estritamente o contrato da Onda 1.',
+          'Opera com posse exclusiva de arquivos designados.',
+          'Aplica validaÃ§Ã£o de entrada e tratamento explÃ­cito de erros.'
+        ],
+        talksTo: ['Principal Architect', 'QA Unit/Component', 'QA API/Contract'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Usar modelo rÃ¡pido (`flash`) em paralelo sobre contratos bem especificados multiplica a vazÃ£o sem sacrificar qualidade.'
+      },
+      {
+        id: 'frontend-engineer',
+        name: 'Frontend Engineer',
+        slug: 'frontend-engineer',
+        board: 'eng',
+        badge: 'WEB UI',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [2],
+        scenarios: ['enterprise', 'web'],
+        summary: 'ConstrÃ³i interfaces modernas, responsivas (desktop + 375px), acessÃ­veis e seguras contra XSS.',
+        responsibilities: [
+          'ConstrÃ³i DOM seguro (zero innerHTML com dados externos) e respeita CSP.',
+          'Implementa estados de carregamento, erro, foco de teclado e layout responsivo.',
+          'MantÃ©m alinhamento fiel aos contratos JSON do backend.'
+        ],
+        talksTo: ['UI/UX Advisor', 'QA Frontend E2E', 'Backend Engineer'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Testabilidade comeÃ§a no Frontend: atributos semÃ¢nticos ARIA e `data-testid` aceleram o QA E2E sem flakiness.'
+      },
+      {
+        id: 'android-engineer',
+        name: 'Android / VR Engineer',
+        slug: 'android-engineer',
+        board: 'eng',
+        badge: 'MOBILE & XR',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [2],
+        scenarios: ['enterprise', 'mobile'],
+        summary: 'Cria, compila e testa apps nativos Android/Kotlin/Compose e experiÃªncias OpenXR/NDK com deploy ADB.',
+        responsibilities: [
+          'Implementa apps Android nativos (Compose, Retrofit/OkHttp, NDK/OpenXR).',
+          'Configura Gradle, Manifest seguro (MASVS) e pipelines ADB.',
+          'Garante estabilidade de ciclo de vida, rotaÃ§Ã£o e performance 60â€“120Hz.'
+        ],
+        talksTo: ['Principal Architect', 'QA Mobile Android/iOS', 'QA Performance'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Integrar build + verificaÃ§Ã£o ADB nativa no fluxo de engenharia acelera feedback real em dispositivo fÃ­sico.'
+      },
+      {
+        id: 'forensic-ops-analyst',
+        name: 'Forensic & Ops Analyst',
+        slug: 'forensic-ops-analyst',
+        board: 'eng',
+        badge: 'OPS & LOGS',
+        model: 'flash_lite',
+        gemini4: 'Hydrogen Leve',
+        waves: [1, 2, 3],
+        scenarios: ['enterprise', 'web', 'mobile', 'surgical'],
+        summary: 'ExtraÃ§Ã£o/filtragem de logs, scripts DevOps, `.gitignore`, CI, documentaÃ§Ã£o e checagens mecÃ¢nicas.',
+        responsibilities: [
+          'Coleta diagnÃ³sticos rÃ¡pidos de ambiente, SDKs, portas e logs sem poluir o contexto.',
+          'MantÃ©m scripts de build/deploy, `.gitignore` e READMEs atualizados.',
+          'Executa varreduras mecÃ¢nicas de higiene de repositÃ³rio.'
+        ],
+        talksTo: ['Orquestrador', 'Engineering Board', 'Chief QA Officer'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Delegar tarefas mecÃ¢nicas para `flash_lite` reduz custo e latÃªncia mantendo os modelos `pro` focados em raciocÃ­nio crÃ­tico.'
+      },
+
+      // Quality Assurance Sub-Board
+      {
+        id: 'qa-unit-component-engineer',
+        name: 'QA Unit & Component',
+        slug: 'qa-unit-component-engineer',
+        board: 'qa',
+        badge: 'BASE DA PIRÃ‚MIDE',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [3],
+        scenarios: ['enterprise', 'web', 'mobile', 'surgical'],
+        summary: 'Testes UnitÃ¡rios, de Componentes e IntegraÃ§Ã£o com TDD/BDD, BVA, mocks/fakes e pensamento de mutaÃ§Ã£o.',
+        responsibilities: [
+          'Cobre caminhos felizes, valores limite (0, -1, MAX, NaN/Inf, vazio) e falhas de I/O.',
+          'Garante testes ultrarrÃ¡pidos, isolados e determinÃ­sticos (< 5ms/teste).',
+          'Valida integraÃ§Ã£o real entre mÃ³dulos e persistÃªncia em ambientes temporÃ¡rios.'
+        ],
+        talksTo: ['Chief QA Officer', 'Backend Engineer', 'Frontend Engineer'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'A base da PirÃ¢mide de Testes (Unit + Component) dÃ¡ o feedback mais rÃ¡pido no CI e evita depender sÃ³ de E2E lentos.'
+      },
+      {
+        id: 'qa-api-contract-engineer',
+        name: 'QA API & Contract',
+        slug: 'qa-api-contract-engineer',
+        board: 'qa',
+        badge: 'CONTRATOS API',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [3],
+        scenarios: ['enterprise', 'web', 'mobile'],
+        summary: 'Testes de REST/GraphQL/gRPC, OpenAPI/JSON Schema/Pact, idempotÃªncia, rate-limit e payloads negativos.',
+        responsibilities: [
+          'Valida status codes, headers, schemas estritos e retrocompatibilidade (Contract Testing).',
+          'Testa idempotÃªncia, paginaÃ§Ã£o, concorrÃªncia (409) e mass assignment.',
+          'Garante que erros 4xx/5xx nunca vazem stacktraces ou dados internos.'
+        ],
+        talksTo: ['Chief QA Officer', 'Principal Architect', 'Backend Engineer'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Contract Testing (OpenAPI/Pact) evita que mudanÃ§as no backend quebrem silenciosamente clientes Web, Android e iOS.'
+      },
+      {
+        id: 'qa-frontend-e2e-engineer',
+        name: 'QA Frontend & E2E',
+        slug: 'qa-frontend-e2e-engineer',
+        board: 'qa',
+        badge: 'WEB E2E & A11Y',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [3],
+        scenarios: ['enterprise', 'web'],
+        summary: 'E2E Cross-Browser (Playwright/Cypress), responsividade Desktop + 375px, WCAG 2.1 AA e zero-flakiness.',
+        responsibilities: [
+          'Automatiza jornadas crÃ­ticas usando seletores resilientes (Role/Label/testid) sem `sleep` fixo.',
+          'Valida layout em 1440px e 375px sem overflow horizontal e alvos clicÃ¡veis >= 44px.',
+          'Audita acessibilidade (teclado, foco, ARIA, contraste) e erros de console/rede.'
+        ],
+        talksTo: ['Chief QA Officer', 'Frontend Engineer', 'UI/UX Advisor'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Fale de "Zero-Flakiness Engineering": auto-waiting, isolamento de estado por teste e seletores orientados Ã  acessibilidade.'
+      },
+      {
+        id: 'qa-mobile-android-ios-engineer',
+        name: 'QA Mobile (Android & iOS)',
+        slug: 'qa-mobile-android-ios-engineer',
+        board: 'qa',
+        badge: 'ANDROID + IOS',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [3],
+        scenarios: ['enterprise', 'mobile'],
+        summary: 'QA nativo Android (Espresso/Compose/ADB) e iOS (XCUITest/XCTest) + Maestro/Appium, lifecycle e offline.',
+        responsibilities: [
+          'Valida rotaÃ§Ã£o, background/foreground, process death, permissÃµes negadas e deep links.',
+          'Testa resiliÃªncia em rede lenta/offline e troca Wi-Fiâ†”4G sem crash/ANR.',
+          'Monitora consumo de memÃ³ria, bateria, Dynamic Type/VoiceOver e estabilidade.'
+        ],
+        talksTo: ['Chief QA Officer', 'Android / VR Engineer', 'QA Performance'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Qualidade Mobile real vai alÃ©m da UI: interrupÃ§Ãµes, ciclo de vida do SO, permissÃµes e modos offline sÃ£o onde moram os piores crashes.'
+      },
+      {
+        id: 'qa-security-engineer',
+        name: 'QA Security (AppSec QA)',
+        slug: 'qa-security-engineer',
+        board: 'qa',
+        badge: 'APPSEC AUTOMATIZADO',
+        model: 'pro',
+        gemini4: 'Carbon / Neon High',
+        waves: [3],
+        scenarios: ['enterprise', 'web', 'mobile', 'surgical'],
+        summary: 'Transforma requisitos OWASP/ASVS/MASVS em testes negativos automatizados, fuzzing e secret gates no CI.',
+        responsibilities: [
+          'Cria testes automatizados de regressÃ£o para Injection, XSS, CSRF, SSRF, BOLA/BFLA e rate-limit.',
+          'Valida requisitos MASVS (allowBackup, dataExtractionRules, storage seguro, zero secrets no build).',
+          'Garante que toda vulnerabilidade corrigida tenha teste automatizado impedindo regressÃ£o.'
+        ],
+        talksTo: ['Chief QA Officer', 'OWASP Security Specialist', 'QA API/Contract'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Shift-Left Security em QA significa transformar vulnerabilidades OWASP em testes automatizados executados em todo Pull Request.'
+      },
+      {
+        id: 'qa-performance-engineer',
+        name: 'QA Performance & SLOs',
+        slug: 'qa-performance-engineer',
+        board: 'qa',
+        badge: 'LOAD & PROFILING',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [3],
+        scenarios: ['enterprise', 'web', 'mobile'],
+        summary: 'Testes de Carga, Stress, Soak e Spike (k6/JMeter/Locust), Core Web Vitals, profiling e SLAs p95/p99.',
+        responsibilities: [
+          'Modela workloads realistas e valida SLOs (p50/p95/p99, RPS, taxa de erro < 0.1%).',
+          'Audita Core Web Vitals (LCP, INP, CLS), vazamentos de memÃ³ria e frame pacing (60/90/120Hz).',
+          'Entrega baseline vs resultado com gargalos priorizados para o Chief QA.'
+        ],
+        talksTo: ['Chief QA Officer', 'Principal Architect', 'Android / VR Engineer'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Nunca diga "estÃ¡ rÃ¡pido" â€” em entrevistas fale em percentis (p95/p99), error budget, soak tests para leaks e baseline mensurÃ¡vel.'
+      },
+      {
+        id: 'qa-automation-engineer',
+        name: 'QA Automation (CI Harness)',
+        slug: 'qa-automation-engineer',
+        board: 'qa',
+        badge: 'CI & REGRESSÃƒO',
+        model: 'flash',
+        gemini4: 'Hydrogen / Neon',
+        waves: [3],
+        scenarios: ['enterprise', 'web', 'mobile', 'surgical'],
+        summary: 'Generalista de automaÃ§Ã£o que consolida suÃ­tes sintÃ©ticas e integra os Quality Gates no pipeline de CI.',
+        responsibilities: [
+          'MantÃ©m o harness consolidado de regressÃ£o e pipelines `.github/workflows/ci.yml`.',
+          'Garante execuÃ§Ã£o 100% sintÃ©tica e isolada em cada commit/PR.',
+          'DÃ¡ suporte transversal Ã s frentes da Quality Sub-Board.'
+        ],
+        talksTo: ['Chief QA Officer', 'Forensic & Ops Analyst', 'Quality Sub-Board'],
+        tools: ['read_file', 'write_file', 'edit_file', 'run_command'],
+        interviewTip: 'Testes sÃ³ geram valor contÃ­nuo quando rodam de forma rÃ¡pida, confiÃ¡vel e bloqueante no CI/CD.'
+      }
+    ];
+
+    const WAVE_INFO = {
+      all: 'Mostrando toda a governanÃ§a em 2 nÃ­veis: Executive Board, Engineering Board e Quality Assurance Sub-Board.',
+      1: 'Onda 1 (Shift-Left): Advisors (pro) definem arquitetura, UX e contratos + Chief QA define matriz de risco e critÃ©rios de aceite + Ops coleta contexto.',
+      2: 'Onda 2 (ExecuÃ§Ã£o Paralela): Engineering Board (flash/flash_lite) implementa em paralelo com posse exclusiva de arquivos (zero conflito de merge).',
+      3: 'Onda 3 (Quality Gate & Release): Chief QA dispara os QA Engineers especialistas em paralelo, OWASP + Code Reviewer auditam e o Chief QA emite GO / CONDITIONAL GO / NO-GO.'
+    };
+
+    const SCENARIO_INFO = {
+      enterprise: 'Projeto completo: aciona Executive Board + Engineering Board + todas as frentes da Quality Sub-Board em paralelo.',
+      web: 'AplicaÃ§Ã£o Web Full-Stack: foca em Backend + Frontend + Unit, API/Contract, E2E/a11y, Security e Performance.',
+      mobile: 'App Mobile (Android/iOS) ou VR Quest: foca em Android/Backend + Unit, API, Mobile Android/iOS, Security MASVS e Performance 90â€“120Hz.',
+      surgical: 'Tarefa pequena / Hotfix: escala enxuta com Backend + Ops + Unit/Automation + Security/Review + Sign-Off rÃ¡pido do Chief QA.'
+    };
+
+    let state = {
+      wave: 'all',
+      scenario: 'enterprise',
+      selectedId: 'chief-qa-officer'
+    };
+
+    function isActive(agent) {
+      const waveOk = state.wave === 'all' || agent.waves.includes(Number(state.wave));
+      const scenOk = agent.scenarios.includes(state.scenario);
+      return waveOk && scenOk;
+    }
+
+    function modelBadgeStyle(model) {
+      if (model === 'pro') return 'color: var(--primary); border-color: var(--primary);';
+      if (model === 'flash') return 'color: var(--success); border-color: var(--success);';
+      return 'color: var(--warning); border-color: var(--warning);';
+    }
+
+    function createAgentCard(agent) {
+      const active = isActive(agent);
+      const selected = state.selectedId === agent.id;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `node-card text-left w-full p-3 rounded-lg border border-[var(--card-border)] bg-[var(--background)] cursor-pointer space-y-1.5 ${active ? '' : 'node-dimmed'} ${selected ? 'node-selected' : ''}`;
+      btn.onclick = () => {
+        state.selectedId = agent.id;
+        render();
+      };
+
+      const top = document.createElement('div');
+      top.className = 'flex items-center justify-between gap-2';
+
+      const badge = document.createElement('span');
+      badge.className = 'text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)] truncate';
+      badge.textContent = agent.badge;
+
+      const model = document.createElement('span');
+      model.className = 'shrink-0 text-[11px] font-mono px-1.5 py-0.5 rounded border';
+      model.setAttribute('style', modelBadgeStyle(agent.model));
+      model.textContent = agent.model;
+
+      top.append(badge, model);
+
+      const title = document.createElement('div');
+      title.className = 'text-sm font-bold text-[var(--foreground)] leading-snug';
+      title.textContent = agent.name;
+
+      const waves = document.createElement('div');
+      waves.className = 'flex flex-wrap gap-1 pt-0.5';
+      agent.waves.forEach(w => {
+        const wSpan = document.createElement('span');
+        wSpan.className = 'text-[11px] px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted-foreground)]';
+        wSpan.textContent = `Onda ${w}`;
+        waves.appendChild(wSpan);
+      });
+
+      btn.append(top, title, waves);
+      return btn;
+    }
+
+    function renderInspector() {
+      const agent = AGENTS.find(a => a.id === state.selectedId) || AGENTS[0];
+      const el = document.getElementById('inspector');
+      el.innerHTML = '';
+
+      const boardLabels = {
+        exec: 'Executive & Architecture Board',
+        eng: 'Engineering Execution Board',
+        qa: 'Quality Assurance Sub-Board'
+      };
+
+      const header = document.createElement('div');
+      header.className = 'space-y-1 pb-3 border-b border-[var(--card-border)]';
+      header.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-semibold text-[var(--primary)]">${boardLabels[agent.board]}</span>
+          <span class="text-xs font-mono px-2 py-0.5 rounded border" style="${modelBadgeStyle(agent.model)}">${agent.model}</span>
+        </div>
+        <h3 class="text-lg font-bold">${agent.name}</h3>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">${agent.slug}.md â€¢ ${agent.gemini4}</div>
+      `;
+
+      const summary = document.createElement('p');
+      summary.className = 'text-xs sm:text-sm leading-relaxed';
+      summary.textContent = agent.summary;
+
+      const respBox = document.createElement('div');
+      respBox.className = 'space-y-1.5';
+      const respTitle = document.createElement('div');
+      respTitle.className = 'text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]';
+      respTitle.textContent = 'Responsabilidades Principais';
+      const ul = document.createElement('ul');
+      ul.className = 'space-y-1 text-xs text-[var(--foreground)] list-disc pl-4';
+      agent.responsibilities.forEach(r => {
+        const li = document.createElement('li');
+        li.textContent = r;
+        ul.appendChild(li);
+      });
+      respBox.append(respTitle, ul);
+
+      const metaGrid = document.createElement('div');
+      metaGrid.className = 'grid grid-cols-1 gap-2 pt-2 border-t border-[var(--card-border)] text-xs';
+
+      const comm = document.createElement('div');
+      comm.innerHTML = `<span class="font-semibold text-[var(--muted-foreground)]">Conversa com: </span><span>${agent.talksTo.join(' â€¢ ')}</span>`;
+
+      const tools = document.createElement('div');
+      tools.innerHTML = `<span class="font-semibold text-[var(--muted-foreground)]">Ferramentas: </span><span class="font-mono">${agent.tools.join(', ')}</span>`;
+
+      metaGrid.append(comm, tools);
+
+      const tip = document.createElement('div');
+      tip.className = 'p-3 rounded-lg bg-[var(--background)] border border-[var(--card-border)] space-y-1';
+      tip.innerHTML = `
+        <div class="text-xs font-bold text-[var(--warning)]">Dica para Entrevistas</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${agent.interviewTip}</p>
+      `;
+
+      el.append(header, summary, respBox, metaGrid, tip);
+    }
+
+    function render() {
+      const execGrid = document.getElementById('grid-exec');
+      const engGrid = document.getElementById('grid-eng');
+      const qaGrid = document.getElementById('grid-qa');
+      execGrid.innerHTML = '';
+      engGrid.innerHTML = '';
+      qaGrid.innerHTML = '';
+
+      let activeCount = 0;
+      AGENTS.forEach(agent => {
+        if (isActive(agent)) activeCount++;
+        const card = createAgentCard(agent);
+        if (agent.board === 'exec') execGrid.appendChild(card);
+        else if (agent.board === 'eng') engGrid.appendChild(card);
+        else qaGrid.appendChild(card);
+      });
+
+      document.getElementById('active-count').textContent = `${activeCount} / ${AGENTS.length}`;
+      document.getElementById('wave-desc').textContent = WAVE_INFO[state.wave];
+      document.getElementById('scenario-desc').textContent = SCENARIO_INFO[state.scenario];
+
+      document.querySelectorAll('.wave-pill').forEach(b => {
+        b.dataset.active = (b.dataset.wave === state.wave) ? 'true' : 'false';
+      });
+      document.querySelectorAll('.scenario-pill').forEach(b => {
+        b.dataset.active = (b.dataset.scenario === state.scenario) ? 'true' : 'false';
+      });
+
+      renderInspector();
+    }
+
+    document.getElementById('wave-controls').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-wave]');
+      if (!btn) return;
+      state.wave = btn.dataset.wave;
+      render();
+    });
+
+    document.getElementById('scenario-controls').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-scenario]');
+      if (!btn) return;
+      state.scenario = btn.dataset.scenario;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
+
