@@ -1,0 +1,21 @@
+{
+  "name": "engineering-agent-squad",
+  "owner": {
+    "name": "tassioplima"
+  },
+  "metadata": {
+    "description": "Marketplace do Engineering Agent Squad (Claude Code)."
+  },
+  "plugins": [
+    {
+      "name": "engineering-agent-squad",
+      "source": "./",
+      "description": "Squad de 31 agentes especialistas (Executive, Engineering, Quality Sub-Board e Game Development Board) com Release Gate, OWASP e Game Quality Gate.",
+      "version": "3.0.0",
+      "author": {
+        "name": "tassioplima"
+      },
+      "category": "development"
+    }
+  ]
+}

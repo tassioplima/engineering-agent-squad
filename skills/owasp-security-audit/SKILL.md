@@ -14,9 +14,11 @@ description: >-
    - A03 Injection (SQL parametrizado, zero `innerHTML` inseguro, sem `shell=True`)
    - A04 Insecure Design (anti-replay timestamp + nonce, rate limiting, limites de payload)
    - A05 Misconfiguration (CSP estrita sem `unsafe-inline` em scripts, XFO DENY, nosniff, Referrer-Policy)
-   - A06 Outdated Components
+   - A06 Vulnerable & Outdated Components (inventário/SBOM, `npm audit`/`pip-audit`/Dependabot, versões fixadas, sem bibliotecas abandonadas)
    - A07 Auth Failures (rotação de segredo de sessão ao trocar senha, logout)
-   - A08 Integrity Failures (CI com gate de segredos)
+   - A08 Integrity Failures (CI com gate de segredos, dependências e artefatos de build verificados, assinatura de releases)
    - A09 Logging Failures (sanitizar URLs secretas, tokens e credenciais nos logs)
    - A10 SSRF (bloquear loopback/RFC1918/link-local na URL e após resolução DNS)
 3. Antes de todo commit/push, execute varredura de segredos em `git diff --cached` e arquivos rastreados.
+4. Em **mobile e jogos**, inspecione também o artefato final (APK/AAB, `.pck` do Godot, build Unity/Unreal, bundle Web): nenhuma chave de API, credencial de loja, keystore ou URL secreta embutida; placares, compras e progressão online validados no servidor (cliente nunca é fonte de verdade).
+5. Classifique cada achado por ID OWASP, severidade (`CRÍTICO`/`ALTO`/`MÉDIO`/`BAIXO`), `arquivo:linha` e correção exata, e entregue ao `qa-security-engineer` para virar teste de regressão automatizado.

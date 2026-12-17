@@ -14,3 +14,7 @@ desktop.ini
 *.pem
 *.p12
 *.keystore
+
+# Python
+__pycache__/
+*.pyc
